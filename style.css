@@ -1,0 +1,271 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #090d12;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: #101820;
+    border-bottom: 1px solid #26343d;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: white;
+}
+
+.logo span,
+h1 span,
+h2 span {
+    color: #00ff88;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #00ff88;
+}
+
+.hero {
+    min-height: 440px;
+    padding: 110px 8%;
+    text-align: center;
+    background: radial-gradient(circle, #153b32, #090d12 65%);
+}
+
+.tag {
+    color: #00ff88;
+    letter-spacing: 3px;
+    font-size: 12px;
+}
+
+h1 {
+    font-size: 55px;
+    margin: 20px 0;
+}
+
+.intro {
+    color: #b7c4c9;
+    margin-bottom: 30px;
+}
+
+.main-button,
+.play-button {
+    display: inline-block;
+    text-decoration: none;
+    background: #00ff88;
+    color: #07110d;
+    padding: 13px 23px;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.main-button:hover,
+.play-button:hover {
+    background: white;
+    transform: scale(1.05);
+}
+
+.games {
+    padding: 70px 8%;
+    text-align: center;
+}
+
+h2 {
+    font-size: 32px;
+}
+
+.section-text {
+    color: #9aa9b0;
+    margin: 12px 0 35px;
+}
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+
+.game-card {
+    background: linear-gradient(145deg, #17232d, #0b1219);
+    padding: 30px 15px;
+    border: 1px solid #293943;
+    border-radius: 15px;
+    transition: all 0.35s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.game-card:hover {
+    transform: translateY(-10px) scale(1.03);
+    border-color: #00ff88;
+    box-shadow: 0 0 15px #00ff8866,
+        0 0 35px #00ff8833;
+}
+
+.game-icon {
+    font-size: 50px;
+    transition: transform 0.4s;
+}
+
+.game-card:hover .game-icon {
+    transform: scale(1.2) rotate(5deg);
+}
+
+
+
+.game-card:hover {
+    transform: translateY(-8px);
+    border-color: #00ff88;
+}
+
+.game-icon {
+    font-size: 45px;
+}
+
+.game-card h3 {
+    margin: 18px 0 10px;
+}
+
+.game-card p {
+    color: #aab8bf;
+    font-size: 14px;
+    min-height: 35px;
+}
+
+.play-button {
+    margin-top: 15px;
+    padding: 10px 15px;
+    font-size: 12px;
+}
+
+.about {
+    text-align: center;
+    padding: 60px 15px;
+    background: #101820;
+}
+
+.about p {
+    margin-top: 15px;
+    color: #aab8bf;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #89979e;
+}
+
+@media (max-width: 850px) {
+    .game-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    nav a {
+        margin: 0 8px;
+    }
+
+    h1 {
+        font-size: 38px;
+    }
+
+    .game-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.logo {
+    text-shadow: 0 0 10px #00ff88;
+}
+
+.hero h1 span {
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from {
+        text-shadow: 0 0 5px #00ff88;
+    }
+
+    to {
+        text-shadow: 0 0 25px #00ff88,
+            0 0 45px #00ff88;
+    }
+}
+.stats-section {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.stats-section h2 {
+    color: #00ff88;
+    margin: 25px 0;
+}
+
+.stats-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    background: #151515;
+    border: 1px solid #00ff88;
+    border-radius: 15px;
+    padding: 25px;
+    width: 200px;
+}
+
+.stat-card h3 {
+    color: #00ff88;
+    font-size: 30px;
+}
+
+.stat-card p {
+    color: white;
+}
+
+#leaderboard {
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+.score-row {
+    background: #151515;
+    color: white;
+    padding: 15px;
+    margin: 10px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+}

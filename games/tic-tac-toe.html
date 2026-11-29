@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe | Mehra Gaming</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #090d12;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 25px 10px;
+        }
+
+        h1 {
+            color: #00ff88;
+        }
+
+        .back {
+            color: #00ff88;
+            text-decoration: none;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 90px);
+            gap: 10px;
+            justify-content: center;
+            margin: 30px auto;
+        }
+
+        .cell {
+            width: 90px;
+            height: 90px;
+            background: #17232d;
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+
+        .cell:hover {
+            background: #263b42;
+        }
+
+        #status {
+            color: #00ff88;
+            font-size: 22px;
+        }
+
+        button.restart {
+            padding: 12px 25px;
+            background: #00ff88;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a class="back" href="../index.html">
+        ← BACK TO GAMING HUB
+    </a>
+
+    <h1>❌ MEHRA TIC TAC TOE ⭕</h1>
+
+    <h2 id="status">Player X's Turn</h2>
+
+    <div class="board" id="board">
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+    </div>
+
+    <button class="restart" onclick="restartGame()">
+        RESTART GAME
+    </button>
+    <script src="../script.js"></script>
+    <script>
+        const cells = document.querySelectorAll(".cell");
+        const statusText = document.getElementById("status");
+
+        let currentPlayer = "X";
+        let gameActive = true;
+
+        const winningPatterns = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        cells.forEach((cell, index) => {
+            cell.addEventListener("click", () => {
+                if (cell.textContent !== "" || !gameActive) {
+                    return;
+                }
+
+                cell.textContent = currentPlayer;
+
+                if (checkWinner()) {
+                    statusText.textContent =
+                        "🎉 Player " + currentPlayer + " Wins!";
+                    gameActive = false;
+                    return;
+                }
+
+                if ([...cells].every(c => c.textContent !== "")) {
+                    statusText.textContent = "It's a Draw!";
+                    gameActive = false;
+                    return;
+                }
+
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+                statusText.textContent =
+                    "Player " + currentPlayer + "'s Turn";
+            });
+        });
+
+        function checkWinner() {
+            return winningPatterns.some(pattern => {
+                return pattern.every(index => {
+                    return cells[index].textContent === currentPlayer;
+                });
+            });
+        }
+
+        function restartGame() {
+            cells.forEach(cell => cell.textContent = "");
+            currentPlayer = "X";
+            gameActive = true;
+            statusText.textContent = "Player X's Turn";
+        }
+    </script>
+
+</body>
+
+</html>

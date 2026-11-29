@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Racing | Mehra Gaming</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #090d12;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        h1 {
+            color: #00ff88;
+        }
+
+        .back {
+            color: #00ff88;
+            text-decoration: none;
+        }
+
+        canvas {
+            background: #333;
+            border: 3px solid #00ff88;
+            max-width: 95%;
+        }
+
+        button {
+            padding: 12px 22px;
+            background: #00ff88;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        #score,
+        #lives {
+            color: #00ff88;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a class="back" href="../index.html">
+        ← BACK TO GAMING HUB
+    </a>
+
+    <h1>🏎️ MEHRA CAR RACING</h1>
+
+    <h2>Score: <span id="score">0</span></h2>
+    <h3>Lives: <span id="lives">3</span></h3>
+
+    <canvas id="game" width="400" height="600"></canvas>
+
+    <br><br>
+    <button onclick="restartGame()">RESTART GAME</button>
+    <script src="../script.js"></script>
+    <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+
+        let car, enemies, score, lives;
+        let gameOver, roadLine, frame;
+        let keys = {};
+        let animationId;
+
+        function restartGame() {
+            cancelAnimationFrame(animationId);
+
+            car = {
+                x: 180,
+                y: 500,
+                width: 40,
+                height: 70
+            };
+
+            enemies = [];
+            score = 0;
+            lives = 3;
+            gameOver = false;
+            roadLine = 0;
+            frame = 0;
+            keys = {};
+
+            document.getElementById("score").textContent = score;
+            document.getElementById("lives").textContent = lives;
+
+            loop();
+        }
+
+        document.addEventListener("keydown", e => {
+            if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+                e.preventDefault();
+            }
+
+            keys[e.key] = true;
+        });
+
+        document.addEventListener("keyup", e => {
+            keys[e.key] = false;
+        });
+
+        function drawRoad() {
+            ctx.fillStyle = "#333";
+            ctx.fillRect(50, 0, 300, 600);
+
+            // Road boundaries
+            ctx.fillStyle = "white";
+            ctx.fillRect(50, 0, 5, 600);
+            ctx.fillRect(345, 0, 5, 600);
+
+            // Moving road lines
+            roadLine = (roadLine + 6) % 100;
+
+            for (let y = -100; y < 600; y += 100) {
+                ctx.fillRect(195, y + roadLine, 10, 50);
+            }
+        }
+
+        function drawCar(x, y, color) {
+            // Car body
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, 40, 70);
+
+            // Windows
+            ctx.fillStyle = "#111";
+            ctx.fillRect(x + 7, y + 10, 26, 20);
+
+            // Lights
+            ctx.fillStyle = "yellow";
+            ctx.fillRect(x + 5, y + 2, 8, 5);
+            ctx.fillRect(x + 27, y + 2, 8, 5);
+        }
+
+        function createEnemy() {
+            const lanes = [70, 180, 290];
+
+            enemies.push({
+                x: lanes[Math.floor(Math.random() * lanes.length)],
+                y: -80,
+                width: 40,
+                height: 70,
+                color: "red"
+            });
+        }
+
+        function collision(a, b) {
+            return (
+                a.x < b.x + b.width &&
+                a.x + a.width > b.x &&
+                a.y < b.y + b.height &&
+                a.y + a.height > b.y
+            );
+        }
+
+        function update() {
+            frame++;
+
+            if (keys["ArrowLeft"] && car.x > 55) {
+                car.x -= 6;
+            }
+
+            if (keys["ArrowRight"] && car.x < 305) {
+                car.x += 6;
+            }
+
+            // Create traffic
+            if (frame % 65 === 0) {
+                createEnemy();
+            }
+
+            // Move traffic
+            enemies.forEach(enemy => {
+                enemy.y += 5;
+            });
+
+            // Check collisions
+            enemies.forEach(enemy => {
+                if (!enemy.hit && collision(car, enemy)) {
+                    enemy.hit = true;
+                    loseLife();
+                }
+            });
+
+            // Score when traffic passes
+            enemies = enemies.filter(enemy => {
+                if (enemy.hit) return false;
+
+                if (enemy.y > 600) {
+                    score++;
+                    return false;
+                }
+
+                return true;
+            });
+
+            document.getElementById("score").textContent = score;
+        }
+
+        function loseLife() {
+            lives--;
+            document.getElementById("lives").textContent = lives;
+
+            if (lives <= 0) {
+                gameOver = true;
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, 400, 600);
+
+            // Grass
+            ctx.fillStyle = "#176b32";
+            ctx.fillRect(0, 0, 400, 600);
+
+            drawRoad();
+
+            // Traffic cars
+            enemies.forEach(enemy => {
+                drawCar(enemy.x, enemy.y, enemy.color);
+            });
+
+            // Player car
+            drawCar(car.x, car.y, "#00ff88");
+
+            if (gameOver) {
+                ctx.fillStyle = "white";
+                ctx.font = "34px Arial";
+                ctx.fillText("GAME OVER!", 90, 280);
+
+                ctx.font = "20px Arial";
+                ctx.fillText("Score: " + score, 160, 320);
+            }
+        }
+
+        function loop() {
+            if (gameOver) {
+                draw();
+                return;
+            }
+
+            update();
+            draw();
+
+            animationId = requestAnimationFrame(loop);
+        }
+
+        restartGame();
+    </script>
+
+</body>
+
+</html>

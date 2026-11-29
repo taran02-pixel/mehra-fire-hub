@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Shooter | Mehra Gaming</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    background: #090d12;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 20px 10px;
+}
+
+h1 { color: #00ff88; }
+
+.back {
+    color: #00ff88;
+    text-decoration: none;
+}
+
+canvas {
+    background: #02020b;
+    border: 3px solid #00ff88;
+    max-width: 95%;
+}
+
+button {
+    padding: 12px 22px;
+    background: #00ff88;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+#score, #lives { color: #00ff88; }
+</style>
+</head>
+
+<body>
+
+<a class="back" href="../index.html">
+← BACK TO GAMING HUB
+</a>
+
+<h1>🚀 MEHRA SPACE SHOOTER</h1>
+
+<h2>Score: <span id="score">0</span></h2>
+<h3>Lives: <span id="lives">3</span></h3>
+
+<canvas id="game" width="400" height="500"></canvas>
+
+<br><br>
+<button onclick="restartGame()">RESTART GAME</button>
+<script src="../script.js"></script>
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player, bullets, enemies;
+let score, lives, gameOver;
+let keys = {};
+let frame = 0;
+let animationId;
+
+function restartGame() {
+    cancelAnimationFrame(animationId);
+
+    player = { x: 180, y: 440, width: 40, height: 35 };
+    bullets = [];
+    enemies = [];
+
+    score = 0;
+    lives = 3;
+    gameOver = false;
+    frame = 0;
+
+    keys = {};
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("lives").textContent = lives;
+
+    loop();
+}
+
+document.addEventListener("keydown", e => {
+    if (["ArrowLeft", "ArrowRight", " "].includes(e.key)) {
+        e.preventDefault();
+    }
+
+    keys[e.key] = true;
+});
+
+document.addEventListener("keyup", e => {
+    keys[e.key] = false;
+});
+
+function shoot() {
+    if (!bullets.some(b => b.y > player.y - 100)) {
+        bullets.push({
+            x: player.x + 17,
+            y: player.y
+        });
+    }
+}
+
+function createEnemy() {
+    enemies.push({
+        x: Math.random() * 365,
+        y: -35,
+        width: 30,
+        height: 30
+    });
+}
+
+function hit(a, b) {
+    return a.x < b.x + b.width &&
+           a.x + a.width > b.x &&
+           a.y < b.y + b.height &&
+           a.y + a.height > b.y;
+}
+
+function update() {
+    frame++;
+
+    if (keys["ArrowLeft"] && player.x > 0) {
+        player.x -= 5;
+    }
+
+    if (keys["ArrowRight"] && player.x < 360) {
+        player.x += 5;
+    }
+
+    if (keys[" "] && frame % 12 === 0) {
+        shoot();
+    }
+
+    bullets.forEach(b => b.y -= 8);
+    bullets = bullets.filter(b => b.y > 0);
+
+    if (frame % 65 === 0) createEnemy();
+
+    enemies.forEach(enemy => enemy.y += 2);
+
+    // Bullet-enemy collision
+    bullets.forEach(b => {
+        enemies.forEach(e => {
+            if (!e.hit && !b.hit && hit(
+                {x:b.x, y:b.y, width:6, height:12}, e
+            )) {
+                e.hit = true;
+                b.hit = true;
+                score++;
+            }
+        });
+    });
+
+    bullets = bullets.filter(b => !b.hit);
+    enemies = enemies.filter(e => !e.hit);
+
+    // Enemy reaches bottom
+    enemies = enemies.filter(e => {
+        if (e.y > 500) {
+            loseLife();
+            return false;
+        }
+        return true;
+    });
+
+    // Enemy touches player
+    enemies.forEach(e => {
+        if (!e.hit && hit(player, e)) {
+            e.hit = true;
+            loseLife();
+        }
+    });
+
+    document.getElementById("score").textContent = score;
+}
+
+function loseLife() {
+    lives--;
+    document.getElementById("lives").textContent = lives;
+
+    if (lives <= 0) {
+        gameOver = true;
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, 400, 500);
+
+    // Stars
+    ctx.fillStyle = "white";
+    for (let i = 0; i < 25; i++) {
+        let x = (i * 73) % 400;
+        let y = (i * 97 + frame * 2) % 500;
+        ctx.fillRect(x, y, 2, 2);
+    }
+
+    // Player spaceship
+    ctx.fillStyle = "#00ff88";
+    ctx.fillRect(player.x + 12, player.y, 16, 35);
+    ctx.fillRect(player.x, player.y + 15, 40, 15);
+
+    // Bullets
+    ctx.fillStyle = "yellow";
+    bullets.forEach(b => ctx.fillRect(b.x, b.y, 6, 12));
+
+    // Enemies
+    ctx.fillStyle = "red";
+    enemies.forEach(e => {
+        ctx.fillRect(e.x, e.y, e.width, e.height);
+    });
+
+    if (gameOver) {
+        ctx.fillStyle = "white";
+        ctx.font = "32px Arial";
+        ctx.fillText("GAME OVER!", 105, 250);
+
+        ctx.font = "18px Arial";
+        ctx.fillText("Final Score: " + score, 145, 285);
+    }
+}
+
+function loop() {
+    if (gameOver) {
+        draw();
+        return;
+    }
+
+    update();
+    draw();
+
+    animationId = requestAnimationFrame(loop);
+}
+
+restartGame();
+</script>
+
+</body>
+</html>
